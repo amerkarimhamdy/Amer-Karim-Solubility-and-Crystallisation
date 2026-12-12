@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Solubility and Crystallisation</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.note{background:#f0f7fb;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Solubility and Crystallisation</h1>
+  <p>كام بيذوب في كتلة ماء، وكام بلورة بتفصل بالتبريد</p>
+</header>
+<main>
+<section>
+  <h2>1) الذوبان في كتلة ماء</h2>
+  <div class="grid">
+    <div><label for="s1">الذوبانية (g لكل 100 g ماء)</label><input id="s1" value="60"></div>
+    <div><label for="w1">كتلة الماء (g)</label><input id="w1" value="100"></div>
+  </div>
+  <p class="hint">الذوبانية في الجداول دايمًا لكل 100 جرام ماء.</p>
+  <p style="margin-top:12px"><button onclick="runDissolve()">احسب</button></p>
+  <div id="dout"></div>
+</section>
+
+<section>
+  <h2>2) البلورات اللي بتفصل بالتبريد</h2>
+  <div class="grid">
+    <div><label for="hot">الذوبانية عند الحرارة العالية</label><input id="hot" value="60"></div>
+    <div><label for="cold">الذوبانية عند الحرارة المنخفضة</label><input id="cold" value="20"></div>
+    <div><label for="w2">كتلة الماء (g)</label><input id="w2" value="100"></div>
+  </div>
+  <p class="hint">البلورات = (الذوبانية العالية − المنخفضة) × كتلة الماء ÷ 100.</p>
+  <p style="margin-top:12px"><button onclick="runCool()">احسب</button></p>
+  <div id="cout"></div>
+</section>
+
+<section>
+  <h2>3) المحلول مشبع ولا لأ؟</h2>
+  <div class="grid">
+    <div><label for="m3">الكتلة المضافة (g)</label><input id="m3" value="80"></div>
+    <div><label for="w3">كتلة الماء (g)</label><input id="w3" value="100"></div>
+    <div><label for="s3">الذوبانية (g لكل 100 g)</label><input id="s3" value="60"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runSat()">احسب</button></p>
+  <div id="sout"></div>
+</section>
+<footer>Amer Karim · الذوبانية والبلورة · الذوبانية دايمًا لكل 100 جرام ماء</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function num(x, d) { return Number(x).toLocaleString('en-US', { maximumFractionDigits: d === undefined ? 4 : d }); }
+function v(id) { return document.getElementById(id).value; }
+
+function runDissolve() {
+  try {
+    document.getElementById('dout').innerHTML = '<table>' +
+      row('الكتلة اللي بتذوب (g)', num(SolubilityCrystallisation.massDissolved(v('s1'), v('w1')))) +
+      row('كتلة المحلول المشبع (g)', num(SolubilityCrystallisation.saturatedSolutionMass(v('s1'), v('w1')))) +
+      row('ماء مطلوب لـ 50 g', num(SolubilityCrystallisation.waterNeeded(50, v('s1')))) + '</table>';
+  } catch (e) { fail('dout', e); }
+}
+
+function runCool() {
+  try {
+    document.getElementById('cout').innerHTML = '<table>' +
+      row('البلورات اللي بتفصل (g)', num(SolubilityCrystallisation.crystallisedOnCooling(v('hot'), v('cold'), v('w2')))) +
+      row('اللي بيفضل ذايب (g)', num(SolubilityCrystallisation.stillDissolved(v('cold'), v('w2')))) +
+      row('نسبة البلورة من المذاب (%)', num(SolubilityCrystallisation.crystallisationYield(v('hot'), v('cold'), v('w2')), 2)) + '</table>';
+  } catch (e) { fail('cout', e); }
+}
+
+function runSat() {
+  try {
+    var r = SolubilityCrystallisation.saturation(v('m3'), v('w3'), v('s3'));
+    var state = r.state === 'saturated' ? 'مشبع بالظبط' : (r.state === 'unsaturated' ? 'مش مشبع، لسه بياخد أكتر' : 'أكتر من طاقته، فيه زيادة مش بتذوب');
+    document.getElementById('sout').innerHTML = '<table>' +
+      row('الحالة', state) +
+      row('الماء بيشيل (g)', num(r.canHold)) +
+      row('زيادة مش ذايبة (g)', num(r.undissolved)) + '</table>';
+  } catch (e) { fail('sout', e); }
+}
+</script>
+</html>

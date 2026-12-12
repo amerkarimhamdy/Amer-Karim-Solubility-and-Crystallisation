@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-solubility-and-crystallisation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Solubility and crystallisation by Amer Karim: how much dissolves in a mass of water, what crystallises on cooling, and whether a solution is saturated",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
